@@ -1,4 +1,25 @@
-# RelSz: a causal, patient-relative seizure detector for scalp EEG
+<div align="center">
+
+# RelSz
+
+**A causal, patient-relative seizure detector for scalp EEG**
+
+Seizure research with **Dr. Tobias Loddenkemper**, Boston Children's Hospital and Harvard Medical School
+
+[![Held-out TUSZ F1](https://img.shields.io/badge/held--out%20TUSZ%20F1-0.720-0969da)](#results-at-a-glance)
+[![False alarms](https://img.shields.io/badge/false%20alarms-1.9%20per%2024%20h-0969da)](#results-at-a-glance)
+[![Causal](https://img.shields.io/badge/causal-runs%20on%20a%20live%20stream-2da44e)](#method)
+[![Runs on CPU](https://img.shields.io/badge/runs%20on-CPU%2C%20offline-6e7781)](#use)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0-6e7781)](LICENSE)
+
+[Results](#results-at-a-glance) | [Use](#use) | [Method](#method) | [Evaluation](#evaluation) | [Limitations](#limitations)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/tusz_f1_dark.svg">
+  <img alt="Event F1 of six seizure detectors on the held-out TUSZ evaluation set. RelSz 0.5.0 is highest at 0.720, with 1.9 false alarms per 24 h." src="assets/tusz_f1_light.svg" width="800">
+</picture>
+
+</div>
 
 Guhan Venkat (Independent). Contact: guhan.venkatachalapathi@gmail.com
 
@@ -9,6 +30,33 @@ contain training code or any EEG data.
 
 The detector is causal. The alarm state at any second depends only on samples recorded up to that second, so
 processing a stored recording gives the same output as processing it as a stream.
+
+## Results at a glance
+
+On the 43 patients of the TUSZ v2.0.6 evaluation set (128.6 h of EEG, 282 seizures), held out from training and read
+once for this release after the method, the ensemble and the alarm rule were fixed on the development set:
+
+| Rank by F1 | Detector | Event F1 | False alarms per 24 h | Causal |
+|---|---|---|---|---|
+| 1 | **RelSz 0.5.0 (this release)** | **0.720** | **1.9** | yes |
+| 2 | RelSz 0.4.0 | 0.704 | 3.2 | yes |
+| 3 | RelSz 0.3.0 | 0.686 | 9.7 | yes |
+| 4 | LookAroundNet, retrained on TUSZ (3-model ensemble) | 0.674 | 6.8 | no |
+| 5 | LookAroundNet, past-only context | 0.643 | 10.5 | yes |
+| 6 | SeizureTransformer, top-ranked entry of the 2025 SzCORE challenge | 0.476 | 22.4 | no |
+
+- **Event F1 0.720 at 1.9 false alarms per 24 h.** Precision is 0.91 (per patient, the share of alarms that matched
+  a seizure, averaged). One of the 13 patients without seizures received an alarm.
+- **Highest F1 and fewest false alarms of the six detectors tested on the same patients, and the highest precision
+  of the five with precision reported** (table under Evaluation). Sensitivity, 0.68, is lower than that of RelSz 0.3.0
+  (0.86), LookAroundNet (0.74) and RelSz 0.4.0 (0.70).
+- **Against SeizureTransformer, the top-ranked entry of the 2025 SzCORE challenge:** F1 0.720 against 0.476, a
+  difference of +0.243 (95% confidence interval +0.124 to +0.376), with about a twelfth of its false alarms (1.9
+  against 22.4 per 24 h). RelSz scored higher on 20 patients and lower on 4.
+- **Causal.** RelSz runs on a live stream. SeizureTransformer and the released LookAroundNet also read samples that
+  come after the second they score.
+- The difference from LookAroundNet (+0.046, 95% confidence interval -0.065 to +0.165) is not separated from zero.
+  These results were computed by the author; an independent run on the SzCORE benchmark is pending.
 
 **Versions.** This is version 0.5.0, a two-key alarm that combines the networks of versions 0.3.0 and 0.4.0, both
 trained on the TUH EEG Seizure Corpus (TUSZ). Versions 0.4.0, 0.3.0 and 0.2.0 remain available as the images
